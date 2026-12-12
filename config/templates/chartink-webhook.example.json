@@ -1,0 +1,10 @@
+{
+  "scan_name": "ema20_undercut_reclaim_tight_range",
+  "symbol": "NSE:RELIANCE",
+  "trigger_timestamp": "2026-08-14T15:30:00+05:30",
+  "timeframe": "1d",
+  "close": "0",
+  "volume": "0",
+  "pivot": "0",
+  "rule_version": "ema20-undercut-reclaim-v1"
+}

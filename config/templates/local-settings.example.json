@@ -1,0 +1,34 @@
+{
+  "deployment": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "timezone": "Asia/Kolkata"
+  },
+  "risk": {
+    "equity_rupees": 0,
+    "risk_per_trade_pct": 1.0,
+    "maximum_open_positions": 10,
+    "minimum_reward_risk": 2.0
+  },
+  "universe": {
+    "segments": ["cash", "ipo", "fno"],
+    "membership": "all_official_nse_main_and_sme_equity_stocks",
+    "index_membership_filter": null,
+    "minimum_price": null,
+    "minimum_market_cap_cr": null,
+    "minimum_average_traded_value_cr": 5,
+    "average_traded_value_lookback_sessions": 20,
+    "minimum_sessions": 1
+  },
+  "history": {
+    "daily_from": "2021-01-01",
+    "daily_to": "latest_completed_session",
+    "intraday_enabled": false,
+    "intraday_intervals_minutes": [15, 60]
+  },
+  "alerts": {
+    "telegram_enabled": false,
+    "forming_alerts": false,
+    "triggered_alerts": true
+  }
+}

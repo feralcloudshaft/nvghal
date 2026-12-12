@@ -1,0 +1,797 @@
+<!-- 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAMMA BLAST OPTIONS TERMINAL [CLIENT EDITION]</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background-color: #0b0f19; color: #c9d1d9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .card { background-color: #121826; border: 1px solid #1f2937; border-radius: 8px; }
+    .card-active { border-color: #3b82f6; }
+    .badge-ce { background-color: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid #059669; }
+    .badge-pe { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid #dc2626; }
+    .tab-btn { transition: all 0.2s ease; }
+    .tab-active { background-color: #1f2937; color: #ffffff; border-bottom: 2px solid #3b82f6; }
+    .pulse-green { animation: pulseGreen 2s infinite; }
+    @keyframes pulseGreen { 0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; } }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen p-4 custom-scroll flex flex-col">
+
+  <!-- Top Navigation & Global Status Header -->
+  <header class="flex flex-wrap items-center justify-between border-b border-gray-800 pb-3 mb-3">
+    <div class="flex items-center space-x-3">
+      <div class="w-3 h-3 rounded-full bg-emerald-500 pulse-green"></div>
+      <h1 class="text-xl font-bold tracking-wide text-white flex items-center gap-2">
+        <i class="fa-solid fa-bolt text-yellow-400"></i>
+        GAMMA BLAST OPTIONS TERMINAL
+        <span class="text-xs px-2 py-0.5 rounded bg-blue-900/60 text-blue-300 border border-blue-700 font-mono">PORT 8910</span>
+        <span class="text-xs px-2 py-0.5 rounded bg-purple-900/60 text-purple-300 border border-purple-700 font-mono">[CLIENT_EDITION_v2.0]</span>
+      </h1>
+    </div>
+    <div class="flex items-center space-x-3 text-xs">
+      <button id="sound-btn" onclick="toggleAudio()" class="card px-3 py-1.5 flex items-center gap-1.5 hover:bg-gray-800 text-gray-300">
+        <i class="fa-solid fa-volume-high text-yellow-400" id="sound-icon"></i>
+        <span id="sound-label">Audio: ON</span>
+      </button>
+      <button id="tg-toggle-btn" onclick="toggleTelegramAlerts()" class="card px-3 py-1.5 flex items-center gap-1.5 bg-red-950/30 border-red-800/60 text-red-300 hover:bg-red-900/40 transition-colors cursor-pointer" title="Toggle Telegram Alert Dispatching (Stop/Resume)">
+        <i class="fa-solid fa-bell-slash text-red-400" id="tg-toggle-icon"></i>
+        <span id="tg-toggle-label">Telegram: STOPPED (MUTED)</span>
+      </button>
+      <button onclick="openBrokerModal()" class="card px-3 py-1.5 flex items-center gap-2 hover:bg-gray-800 transition cursor-pointer text-gray-300" title="Click to configure broker credentials or switch data provider">
+        <i class="fa-solid fa-server text-emerald-400"></i>
+        <span>Data Provider: <strong class="text-white" id="provider-state">NSE Direct</strong></span>
+        <i class="fa-solid fa-gear text-gray-400 text-[10px] ml-1"></i>
+      </button>
+      <div class="card px-3 py-1.5 flex items-center gap-2 font-mono">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-gray-300">Live Feed: <strong class="text-emerald-400 font-mono" id="last-scan-display">--:--:-- IST</strong></span>
+      </div>
+      <div class="card px-3 py-1.5 flex items-center gap-2 font-mono">
+        <i class="fa-solid fa-clock text-blue-400"></i>
+        <span id="clock">--:--:-- IST</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Summary KPI Bar -->
+  <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-3">
+    <div class="card p-3">
+      <div class="text-[11px] text-gray-400 flex justify-between">
+        <span>F&O Universe</span>
+        <i class="fa-solid fa-database text-blue-400"></i>
+      </div>
+      <div class="text-xl font-bold text-white mt-1" id="kpi-universe">215</div>
+      <div class="text-[10px] text-gray-500">100% Dynamic Scan</div>
+    </div>
+    <div class="card p-3">
+      <div class="text-[11px] text-gray-400 flex justify-between">
+        <span>Resistance Watchlist</span>
+        <i class="fa-solid fa-arrow-trend-up text-amber-400"></i>
+      </div>
+      <div class="text-xl font-bold text-amber-400 mt-1" id="kpi-res-wl">--</div>
+      <div class="text-[10px] text-gray-500">Near Resistance (Calls Target)</div>
+    </div>
+    <div class="card p-3">
+      <div class="text-[11px] text-gray-400 flex justify-between">
+        <span>Support Watchlist</span>
+        <i class="fa-solid fa-arrow-trend-down text-cyan-400"></i>
+      </div>
+      <div class="text-xl font-bold text-cyan-400 mt-1" id="kpi-sup-wl">--</div>
+      <div class="text-[10px] text-gray-500">Near Support (Puts Target)</div>
+    </div>
+    <div class="card p-3">
+      <div class="text-[11px] text-gray-400 flex justify-between">
+        <span>High-Convexity Options</span>
+        <i class="fa-solid fa-layer-group text-purple-400"></i>
+      </div>
+      <div class="text-xl font-bold text-purple-300 mt-1" id="kpi-options-total">--</div>
+      <div class="text-[10px] text-purple-400">Top CE + PE (Gold & Silver)</div>
+    </div>
+    <div class="card p-3 border-yellow-800/60 bg-yellow-950/20">
+      <div class="text-[11px] text-yellow-300 font-semibold flex justify-between">
+        <span>Gamma Blast Triggers</span>
+        <i class="fa-solid fa-bullhorn text-yellow-400"></i>
+      </div>
+      <div class="text-xl font-bold text-yellow-400 mt-1" id="kpi-alerts-total">0</div>
+      <div class="text-[10px] text-yellow-500">Pre-Explosion 5m Confirmed</div>
+    </div>
+  </section>
+
+  <!-- Advanced Quantitative Indicators Bar -->
+  <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+    <div class="card p-3 border-cyan-800/60 bg-cyan-950/20">
+      <div class="text-[11px] text-cyan-300 font-semibold flex justify-between">
+        <span>Dynamic Gamma Convexity</span>
+        <i class="fa-solid fa-atom text-cyan-400"></i>
+      </div>
+      <div class="text-xl font-bold text-cyan-300 mt-1" id="kpi-convexity">0.245</div>
+      <div class="text-[10px] text-cyan-500">Sweet Spot: &Gamma;/LTP &times; 100 &ge; 0.150</div>
+    </div>
+    <div class="card p-3 border-emerald-800/60 bg-emerald-950/20">
+      <div class="text-[11px] text-emerald-300 font-semibold flex justify-between">
+        <span>Bid-Ask Spread Guard</span>
+        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+      </div>
+      <div class="text-xl font-bold text-emerald-400 mt-1" id="kpi-spread-guard">100.0%</div>
+      <div class="text-[10px] text-emerald-500">Strict &le; 3.0% Slippage Protection</div>
+    </div>
+    <div class="card p-3 border-purple-800/60 bg-purple-950/20">
+      <div class="text-[11px] text-purple-300 font-semibold flex justify-between">
+        <span>5m Microstructure State</span>
+        <i class="fa-solid fa-stairs text-purple-400"></i>
+      </div>
+      <div class="text-xs font-bold text-purple-200 mt-1" id="kpi-micro-phase">Phase 3: Pullback & Lift Confirmed</div>
+      <div class="text-[10px] text-purple-400">Base &rarr; Vol Surge &rarr; 5-EMA Confluence</div>
+    </div>
+    <div class="card p-3 border-blue-800/60 bg-blue-950/20">
+      <div class="text-[11px] text-blue-300 font-semibold flex justify-between">
+        <span>Telegram Destination</span>
+        <i class="fa-brands fa-telegram text-blue-400"></i>
+      </div>
+      <div class="text-xs font-bold text-blue-200 mt-1 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-green"></span>
+        <span id="kpi-telegram-target">Configured Group (Topic 8)</span>
+      </div>
+      <div class="text-[10px] text-blue-400">Gamma Liquidity Vacuum Alerts</div>
+    </div>
+  </section>
+
+  <!-- Interactive 4-Tab Navigation Bar (CLIENT SPECIFICATION: ONLY TABS 1, 2, 3, 4) -->
+  <nav class="flex space-x-1 border-b border-gray-800 mb-4 bg-gray-900/60 p-1 rounded-t-lg">
+    <button onclick="switchTab('tab-stocks')" id="btn-tab-stocks" class="tab-btn tab-active px-4 py-2 text-xs font-semibold rounded-md flex items-center gap-2">
+      <i class="fa-solid fa-list-check text-blue-400"></i>
+      Tab 1: Stock Watchlists (<span id="tab1-badge">0</span>)
+    </button>
+    <button onclick="switchTab('tab-options')" id="btn-tab-options" class="tab-btn px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white rounded-md flex items-center gap-2">
+      <i class="fa-solid fa-layer-group text-purple-400"></i>
+      Tab 2: High-Convexity Options Watchlist (<span id="tab2-badge">0</span>)
+    </button>
+    <button onclick="switchTab('tab-alerts')" id="btn-tab-alerts" class="tab-btn px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white rounded-md flex items-center gap-2">
+      <i class="fa-solid fa-bolt text-yellow-400"></i>
+      Tab 3: Trade Alerts & Ideas (<span id="tab3-badge">0</span>)
+    </button>
+    <button onclick="switchTab('tab-heatmap')" id="btn-tab-heatmap" class="tab-btn px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white rounded-md flex items-center gap-2">
+      <i class="fa-solid fa-chart-simple text-emerald-400"></i>
+      Tab 4: Market S&D Structural Heatmap
+    </button>
+  </nav>
+
+  <!-- TAB CONTENTS CONTAINER -->
+  <main class="flex-1">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: STOCK WATCHLISTS (STEPS 2, 3, 4, 5) -->
+    <!-- ========================================== -->
+    <div id="tab-stocks" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-900/40 p-3 card">
+        <div class="flex items-center gap-2 flex-wrap">
+          <input type="text" id="stocks-search" oninput="renderStocksTable()" placeholder="Search symbol..." class="bg-gray-800 border border-gray-700 text-xs px-3 py-1.5 rounded text-white focus:outline-none focus:border-blue-500 w-44">
+          <select id="stocks-filter" onchange="renderStocksTable()" class="bg-gray-800 border border-gray-700 text-xs px-3 py-1.5 rounded text-white focus:outline-none">
+            <option value="ALL">All Watchlists (Resistance CE + Support PE)</option>
+            <option value="RESISTANCE">Resistance Watchlist (CE Breakout Runners)</option>
+            <option value="SUPPORT">Support Watchlist (PE Breakdown Runners)</option>
+            <option value="APPROACHING">Approaching Radar Universe</option>
+          </select>
+          <button onclick="copyStocksTable()" class="px-2.5 py-1.5 text-xs rounded bg-gray-800 hover:bg-gray-700 text-blue-300 font-semibold border border-blue-800/60 flex items-center gap-1.5 transition shadow" title="Copy visible stocks table to clipboard">
+            <i class="fa-solid fa-copy"></i>
+            <span>Copy Table</span>
+          </button>
+          <button onclick="exportStocksCsv()" class="px-2.5 py-1.5 text-xs rounded bg-gray-800 hover:bg-gray-700 text-emerald-300 font-semibold border border-emerald-800/60 flex items-center gap-1.5 transition shadow" title="Export visible stocks table as CSV">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+        <div class="text-xs text-gray-400">
+          Composite Breakout Architecture: <span class="text-emerald-400 font-bold font-mono">Velocity</span> + <span class="text-purple-400 font-bold font-mono">Volume RVOL</span> + <span class="text-cyan-400 font-bold font-mono">Proximity Score</span> &bull; 50 EMA Trend Gate
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-gray-800 text-gray-400">
+                <th class="py-2.5 px-3">Symbol</th>
+                <th class="py-2.5 px-3">Watchlist Type</th>
+                <th class="py-2.5 px-3">50 EMA Trend Gate</th>
+                <th class="py-2.5 px-3">CMP</th>
+                <th class="py-2.5 px-3">Zone [Bot - Top]</th>
+                <th class="py-2.5 px-3">Dist to Zone %</th>
+                <th class="py-2.5 px-3">Target Options (Gold / Silver)</th>
+                <th class="py-2.5 px-3">Composite Score</th>
+                <th class="py-2.5 px-3 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tab1-stocks-tbody" class="divide-y divide-gray-800/60 text-gray-300">
+              <tr><td colspan="9" class="py-6 text-center text-gray-500">Loading dynamic stock watchlists...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============================================== -->
+    <!-- TAB 2: OPTIONS WATCHLISTS (STEPS 6 & 7 CE & PE) -->
+    <!-- =============================================== -->
+    <div id="tab-options" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-900/40 p-3 card">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-semibold text-gray-300">View Category:</span>
+          <button onclick="filterOptionsView('ALL')" id="opt-btn-all" class="px-2.5 py-1 text-xs rounded bg-blue-600 text-white font-semibold">All Options</button>
+          <button onclick="filterOptionsView('CE')" id="opt-btn-ce" class="px-2.5 py-1 text-xs rounded bg-gray-800 hover:bg-gray-700 text-emerald-400 font-semibold">Calls (CE) Only</button>
+          <button onclick="filterOptionsView('PE')" id="opt-btn-pe" class="px-2.5 py-1 text-xs rounded bg-gray-800 hover:bg-gray-700 text-red-400 font-semibold">Puts (PE) Only</button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="copyOptionsTable()" class="px-2.5 py-1.5 text-xs rounded bg-gray-800 hover:bg-gray-700 text-blue-300 font-semibold border border-blue-800/60 flex items-center gap-1.5 transition shadow" title="Copy clean options watchlist to clipboard">
+            <i class="fa-solid fa-copy"></i>
+            <span>Copy All Options</span>
+          </button>
+          <button onclick="exportOptionsCsv()" class="px-2.5 py-1.5 text-xs rounded bg-gray-800 hover:bg-gray-700 text-emerald-300 font-semibold border border-emerald-800/60 flex items-center gap-1.5 transition shadow" title="Export options as CSV">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-gray-800 text-gray-400">
+                <th class="py-2.5 px-3">Contract</th>
+                <th class="py-2.5 px-3">Underlying Spot</th>
+                <th class="py-2.5 px-3">Strike</th>
+                <th class="py-2.5 px-3">Type</th>
+                <th class="py-2.5 px-3">LTP</th>
+                <th class="py-2.5 px-3">Delta (&Delta;)</th>
+                <th class="py-2.5 px-3">Gamma (&Gamma;)</th>
+                <th class="py-2.5 px-3">Spread %</th>
+                <th class="py-2.5 px-3">Lot Size</th>
+                <th class="py-2.5 px-3">Tier</th>
+                <th class="py-2.5 px-3 text-center">Clean Copy</th>
+              </tr>
+            </thead>
+            <tbody id="tab2-options-tbody" class="divide-y divide-gray-800/60 text-gray-300">
+              <tr><td colspan="11" class="py-6 text-center text-gray-500">Loading high-convexity options watchlist...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 3: TRADE ALERTS & IDEAS (MICROSTRUCTURE)   -->
+    <!-- ============================================== -->
+    <div id="tab-alerts" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-900/40 p-3 card">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-semibold text-yellow-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-bell"></i> Live Microstructure Triggers (Phase 1-3 Confirmed)
+          </span>
+          <span class="text-xs px-2 py-0.5 rounded bg-yellow-900/40 text-yellow-300 border border-yellow-700/50" id="alerts-count-badge">0 Alerts Emitted</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="dispatchManualAlertPrompt()" class="px-2.5 py-1.5 text-xs rounded bg-blue-700 hover:bg-blue-600 text-white font-semibold flex items-center gap-1.5 shadow" title="Force dispatch alert to Telegram">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Force Alert Dispatch</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-gray-800 text-gray-400">
+                <th class="py-2.5 px-3">Signal Time</th>
+                <th class="py-2.5 px-3">Contract</th>
+                <th class="py-2.5 px-3">Type</th>
+                <th class="py-2.5 px-3">Entry Price</th>
+                <th class="py-2.5 px-3">Stop Loss (25%)</th>
+                <th class="py-2.5 px-3">Target 1 (1:2)</th>
+                <th class="py-2.5 px-3">Target 2 (1:3.5)</th>
+                <th class="py-2.5 px-3">Lot Size</th>
+                <th class="py-2.5 px-3">Microstructure State</th>
+                <th class="py-2.5 px-3 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tab3-alerts-tbody" class="divide-y divide-gray-800/60 text-gray-300">
+              <tr><td colspan="10" class="py-6 text-center text-gray-500">No live alerts emitted yet today. Monitoring 5m candle microstructure...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- TAB 4: MARKET S&D STRUCTURAL HEATMAP          -->
+    <!-- ============================================== -->
+    <div id="tab-heatmap" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-gray-900/40 p-3 card">
+        <div class="flex items-center gap-2">
+          <input type="text" id="heatmap-search" oninput="renderHeatmap()" placeholder="Search underlying in heatmap..." class="bg-gray-800 border border-gray-700 text-xs px-3 py-1.5 rounded text-white focus:outline-none focus:border-blue-500 w-52">
+          <span class="text-xs text-gray-400">Color Spectrum: <span class="text-emerald-400 font-bold">Green = Near Supply Zone</span> &bull; <span class="text-cyan-400 font-bold">Cyan = Near Demand Zone</span> &bull; <span class="text-gray-400 font-bold">Gray = Neutral</span></span>
+        </div>
+        <div class="text-xs text-gray-400">
+          Universe Coverage: <strong class="text-white" id="heatmap-count">215</strong> Stocks
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div id="heatmap-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 gap-2.5">
+          <!-- Dynamically populated stock heatmap tiles -->
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Broker Configuration Modal -->
+  <div id="broker-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="card p-6 w-full max-w-md border border-gray-700 bg-gray-900 shadow-2xl rounded-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-server text-blue-400"></i> Broker Live Feed Configuration
+        </h3>
+        <button onclick="closeBrokerModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-sm"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-gray-400 mb-1">Select Data Provider / Broker</label>
+          <select id="modal-provider" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white focus:outline-none focus:border-blue-500 font-mono">
+            <option value="nse">NSE Direct (Free 100% Zero-Broker Fallback)</option>
+            <option value="dhan">Dhan (Raise Financial / DhanHQ API)</option>
+            <option value="zerodha">Zerodha (KiteConnect API v3)</option>
+            <option value="angel">Angel One (SmartAPI v2)</option>
+            <option value="upstox">Upstox (API v2)</option>
+            <option value="fyers">FYERS (API v3)</option>
+            <option value="kotak">Kotak Neo (Neo API)</option>
+            <option value="flattrade">FlatTrade (Noren API)</option>
+            <option value="profitmart">Profitmart (XTS API)</option>
+            <option value="sharekhan">Sharekhan (TradeTiger API)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">Client ID / User ID / App ID</label>
+          <input type="text" id="modal-client-id" placeholder="e.g. 1100234567 or YOUR_CLIENT_ID" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">Access Token / API Key</label>
+          <input type="password" id="modal-token" placeholder="Paste your active access token or API key" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-gray-400 mb-1">API Secret / TOTP (Optional)</label>
+          <input type="password" id="modal-secret" placeholder="Optional for automated morning login" class="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white font-mono">
+        </div>
+        <p class="text-[11px] text-gray-500 leading-relaxed">
+          <i class="fa-solid fa-circle-info text-blue-400"></i> Once configured, live quotes, options, and Greeks will stream directly from your broker. If unconfigured, the system automatically uses NSE Direct with zero interruption.
+        </p>
+      </div>
+      <div class="flex items-center justify-end space-x-2 pt-2 border-t border-gray-800">
+        <button onclick="closeBrokerModal()" class="px-3 py-1.5 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs">Cancel</button>
+        <button onclick="saveBrokerConfig()" class="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs flex items-center gap-1.5">
+          <i class="fa-solid fa-plug text-yellow-300"></i> Connect Live Feed
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    let globalState = {
+      telegram_alerts_enabled: false,
+      audio_enabled: true,
+      options_view: 'ALL',
+      data: {}
+    };
+
+    function updateClock() {
+      const now = new Date();
+      const options = { timeZone: 'Asia/Kolkata', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      document.getElementById('clock').innerText = now.toLocaleTimeString('en-GB', options) + ' IST';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = `p-3 rounded-lg text-xs font-semibold shadow-lg transition-all duration-300 pointer-events-auto flex items-center gap-2 ${type === 'success' ? 'bg-emerald-800 text-emerald-100 border border-emerald-600' : type === 'warn' ? 'bg-yellow-800 text-yellow-100 border border-yellow-600' : 'bg-gray-800 text-gray-200 border border-gray-700'}`;
+      t.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3500);
+    }
+
+    function toggleAudio() {
+      globalState.audio_enabled = !globalState.audio_enabled;
+      document.getElementById('sound-label').innerText = globalState.audio_enabled ? 'Audio: ON' : 'Audio: OFF';
+      document.getElementById('sound-icon').className = globalState.audio_enabled ? 'fa-solid fa-volume-high text-yellow-400' : 'fa-solid fa-volume-xmark text-gray-500';
+      showToast('Sound alerts ' + (globalState.audio_enabled ? 'Enabled' : 'Disabled'));
+    }
+
+    async function toggleTelegramAlerts() {
+      try {
+        const res = await fetch('/api/toggle-telegram', { method: 'POST' });
+        const data = await res.json();
+        globalState.telegram_alerts_enabled = data.telegram_alerts_enabled;
+        updateTelegramButton();
+        showToast(globalState.telegram_alerts_enabled ? 'Telegram alerts RESUMED' : 'Telegram alerts STOPPED (MUTED)', globalState.telegram_alerts_enabled ? 'success' : 'warn');
+      } catch (err) {
+        showToast('Failed to toggle Telegram alerts', 'warn');
+      }
+    }
+
+    function updateTelegramButton() {
+      const btn = document.getElementById('tg-toggle-btn');
+      const icon = document.getElementById('tg-toggle-icon');
+      const lbl = document.getElementById('tg-toggle-label');
+      if (globalState.telegram_alerts_enabled) {
+        btn.className = "card px-3 py-1.5 flex items-center gap-1.5 bg-emerald-950/40 border-emerald-800 text-emerald-300 hover:bg-emerald-900/50 cursor-pointer";
+        icon.className = "fa-solid fa-bell text-emerald-400";
+        lbl.innerText = "Telegram: ACTIVE (LIVE)";
+      } else {
+        btn.className = "card px-3 py-1.5 flex items-center gap-1.5 bg-red-950/40 border-red-800 text-red-300 hover:bg-red-900/50 cursor-pointer";
+        icon.className = "fa-solid fa-bell-slash text-red-400";
+        lbl.innerText = "Telegram: STOPPED (MUTED)";
+      }
+    }
+
+    function switchTab(tabId) {
+      ['tab-stocks', 'tab-options', 'tab-alerts', 'tab-heatmap'].forEach(id => {
+        const el = document.getElementById(id);
+        const btn = document.getElementById('btn-' + id);
+        if (id === tabId) {
+          el.classList.remove('hidden');
+          btn.className = "tab-btn tab-active px-4 py-2 text-xs font-semibold rounded-md flex items-center gap-2";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "tab-btn px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white rounded-md flex items-center gap-2";
+        }
+      });
+    }
+
+    function filterOptionsView(type) {
+      globalState.options_view = type;
+      ['all', 'ce', 'pe'].forEach(k => {
+        const btn = document.getElementById('opt-btn-' + k);
+        if (k.toUpperCase() === type) {
+          btn.className = "px-2.5 py-1 text-xs rounded bg-blue-600 text-white font-semibold";
+        } else {
+          btn.className = "px-2.5 py-1 text-xs rounded bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold";
+        }
+      });
+      renderOptionsTable();
+    }
+
+    async function fetchState() {
+      try {
+        const res = await fetch('/api/state');
+        if (!res.ok) return;
+        const data = await res.json();
+        globalState.data = data;
+        globalState.telegram_alerts_enabled = data.telegram_alerts_enabled ?? false;
+
+        document.getElementById('provider-state').innerText = data.data_provider || 'NSE Direct';
+        document.getElementById('last-scan-display').innerText = data.last_scan_time_ist || '--:--:-- IST';
+        document.getElementById('kpi-universe').innerText = data.universe_count || 215;
+        document.getElementById('kpi-res-wl').innerText = (data.resistance_stocks || []).length;
+        document.getElementById('kpi-sup-wl').innerText = (data.support_stocks || []).length;
+        document.getElementById('kpi-options-total').innerText = (data.options_watchlist || []).length;
+        document.getElementById('kpi-alerts-total').innerText = (data.active_alerts || []).length;
+        document.getElementById('alerts-count-badge').innerText = `${(data.active_alerts || []).length} Alerts Emitted`;
+
+        document.getElementById('tab1-badge').innerText = (data.resistance_stocks || []).length + (data.support_stocks || []).length;
+        document.getElementById('tab2-badge').innerText = (data.options_watchlist || []).length;
+        document.getElementById('tab3-badge').innerText = (data.active_alerts || []).length;
+
+        updateTelegramButton();
+        renderStocksTable();
+        renderOptionsTable();
+        renderAlertsTable();
+        renderHeatmap();
+      } catch (e) {
+        console.error("State polling error:", e);
+      }
+    }
+
+    function renderStocksTable() {
+      const tbody = document.getElementById('tab1-stocks-tbody');
+      const search = (document.getElementById('stocks-search').value || '').trim().toUpperCase();
+      const filter = document.getElementById('stocks-filter').value;
+      const resStocks = globalState.data.resistance_stocks || [];
+      const supStocks = globalState.data.support_stocks || [];
+      const appRadar = globalState.data.approaching_radar || [];
+
+      let list = [];
+      if (filter === 'ALL' || filter === 'RESISTANCE') {
+        resStocks.forEach(s => list.push({ ...s, type: 'RESISTANCE' }));
+      }
+      if (filter === 'ALL' || filter === 'SUPPORT') {
+        supStocks.forEach(s => list.push({ ...s, type: 'SUPPORT' }));
+      }
+      if (filter === 'APPROACHING') {
+        appRadar.forEach(s => list.push({ ...s, type: 'APPROACHING' }));
+      }
+
+      if (search) {
+        list = list.filter(s => (s.symbol || '').toUpperCase().includes(search));
+      }
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-gray-500">No matching stocks found.</td></tr>';
+        return;
+      }
+
+      let html = '';
+      list.forEach(s => {
+        const isRes = s.type === 'RESISTANCE';
+        const isSup = s.type === 'SUPPORT';
+        const typeBadge = isRes 
+          ? '<span class="badge-ce px-2 py-0.5 rounded text-[11px] font-semibold"><i class="fa-solid fa-arrow-trend-up"></i> Resistance (CE)</span>'
+          : isSup
+          ? '<span class="badge-pe px-2 py-0.5 rounded text-[11px] font-semibold"><i class="fa-solid fa-arrow-trend-down"></i> Support (PE)</span>'
+          : '<span class="px-2 py-0.5 rounded text-[11px] bg-gray-800 text-gray-300">Approaching Radar</span>';
+
+        const emaBadge = s.ema50_pass
+          ? '<span class="text-emerald-400 font-mono"><i class="fa-solid fa-check"></i> Aligned</span>'
+          : '<span class="text-gray-500 font-mono"><i class="fa-solid fa-minus"></i> Neutral</span>';
+
+        const score = s.composite_score ? s.composite_score.toFixed(2) : '--';
+        const dist = s.dist_pct !== undefined ? `${s.dist_pct.toFixed(2)}%` : '--';
+        const goldSilver = s.target_options ? s.target_options.join(', ') : '--';
+
+        html += `
+          <tr class="hover:bg-gray-800/40 transition">
+            <td class="py-2.5 px-3 font-bold text-white font-mono">${s.symbol}</td>
+            <td class="py-2.5 px-3">${typeBadge}</td>
+            <td class="py-2.5 px-3">${emaBadge}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-white">₹${Number(s.cmp || 0).toFixed(2)}</td>
+            <td class="py-2.5 px-3 font-mono text-gray-400">${s.zone_bottom || '--'} - ${s.zone_top || '--'}</td>
+            <td class="py-2.5 px-3 font-mono ${isRes ? 'text-amber-300' : 'text-cyan-300'}">${dist}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-purple-300">${goldSilver}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">${score}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="copySingleStock('${s.symbol}', '${s.cmp}', '${s.type}')" class="px-2 py-1 text-[11px] rounded bg-gray-800 hover:bg-gray-700 text-blue-300 border border-blue-800/50">
+                <i class="fa-solid fa-copy"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderOptionsTable() {
+      const tbody = document.getElementById('tab2-options-tbody');
+      const view = globalState.options_view;
+      let opts = globalState.data.options_watchlist || [];
+
+      if (view === 'CE') opts = opts.filter(o => o.option_type === 'CE');
+      if (view === 'PE') opts = opts.filter(o => o.option_type === 'PE');
+
+      if (opts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="py-6 text-center text-gray-500">No active high-convexity options found in watchlist.</td></tr>';
+        return;
+      }
+
+      let html = '';
+      opts.forEach(o => {
+        const isCE = o.option_type === 'CE';
+        const typeBadge = isCE
+          ? '<span class="badge-ce px-2 py-0.5 rounded text-[10px] font-bold">CE</span>'
+          : '<span class="badge-pe px-2 py-0.5 rounded text-[10px] font-bold">PE</span>';
+
+        const tierBadge = o.tier === 'GOLD'
+          ? '<span class="px-2 py-0.5 rounded bg-yellow-900/40 text-yellow-300 border border-yellow-700/60 font-semibold text-[10px]">🥇 GOLD</span>'
+          : '<span class="px-2 py-0.5 rounded bg-gray-800 text-gray-300 border border-gray-700 font-semibold text-[10px]">🥈 SILVER</span>';
+
+        const ltp = Number(o.ltp || 0).toFixed(2);
+        const delta = o.delta ? Number(o.delta).toFixed(3) : '--';
+        const gamma = o.gamma ? Number(o.gamma).toFixed(4) : '--';
+        const spread = o.spread_pct !== undefined ? `${Number(o.spread_pct).toFixed(2)}%` : '<1.0%';
+        const lot = o.lot_size || 1;
+
+        // Clean copy string strictly: SYMBOL EXPIRY STRIKE OPT_TYPE @ LTP | LOT: LOT_SIZE (NO BUY/SELL)
+        const expiryToken = o.expiry ? `${o.expiry} ` : '';
+        const cleanCopyText = `${o.symbol} ${expiryToken}${Math.round(o.strike)} ${o.option_type} @ ${ltp} | LOT: ${lot}`;
+
+        html += `
+          <tr class="hover:bg-gray-800/40 transition">
+            <td class="py-2.5 px-3 font-bold text-white font-mono">${o.symbol}</td>
+            <td class="py-2.5 px-3 font-mono text-gray-300">₹${Number(o.spot_cmp || 0).toFixed(2)}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-white">${o.strike}</td>
+            <td class="py-2.5 px-3">${typeBadge}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-emerald-400">₹${ltp}</td>
+            <td class="py-2.5 px-3 font-mono text-gray-300">${delta}</td>
+            <td class="py-2.5 px-3 font-mono text-cyan-300">${gamma}</td>
+            <td class="py-2.5 px-3 font-mono text-gray-400">${spread}</td>
+            <td class="py-2.5 px-3 font-mono text-gray-300">${lot}</td>
+            <td class="py-2.5 px-3">${tierBadge}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="copyToClipboard('${cleanCopyText}')" class="px-2.5 py-1 text-[11px] rounded bg-gray-800 hover:bg-gray-700 text-purple-300 border border-purple-800/50 flex items-center gap-1 mx-auto" title="Copy clean contract line">
+                <i class="fa-solid fa-copy"></i> Copy
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderAlertsTable() {
+      const tbody = document.getElementById('tab3-alerts-tbody');
+      const alerts = globalState.data.active_alerts || [];
+      if (alerts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="py-6 text-center text-gray-500">No live alerts emitted yet today. Monitoring 5m candle microstructure...</td></tr>';
+        return;
+      }
+
+      let html = '';
+      alerts.forEach(a => {
+        const isCE = a.option_type === 'CE';
+        const typeBadge = isCE
+          ? '<span class="badge-ce px-2 py-0.5 rounded text-[10px] font-bold">CE</span>'
+          : '<span class="badge-pe px-2 py-0.5 rounded text-[10px] font-bold">PE</span>';
+
+        html += `
+          <tr class="hover:bg-gray-800/40 transition">
+            <td class="py-2.5 px-3 font-mono text-gray-400">${a.time || '--:--'}</td>
+            <td class="py-2.5 px-3 font-bold text-white font-mono">${a.symbol} ${a.strike} ${a.option_type}</td>
+            <td class="py-2.5 px-3">${typeBadge}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-yellow-400">₹${Number(a.entry_price || 0).toFixed(2)}</td>
+            <td class="py-2.5 px-3 font-mono text-red-400">₹${Number(a.stop_loss || 0).toFixed(2)}</td>
+            <td class="py-2.5 px-3 font-mono text-emerald-400">₹${Number(a.target_1 || 0).toFixed(2)}</td>
+            <td class="py-2.5 px-3 font-mono text-cyan-400">₹${Number(a.target_2 || 0).toFixed(2)}</td>
+            <td class="py-2.5 px-3 font-mono text-gray-300">${a.lot_size || 1}</td>
+            <td class="py-2.5 px-3 text-xs text-purple-300 font-semibold">${a.phase || 'Phase 3 Lift'}</td>
+            <td class="py-2.5 px-3 text-center">
+              <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold">DISPATCHED</span>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderHeatmap() {
+      const grid = document.getElementById('heatmap-grid');
+      const search = (document.getElementById('heatmap-search').value || '').trim().toUpperCase();
+      let stocks = globalState.data.heatmap_stocks || [];
+      if (stocks.length === 0) return;
+
+      if (search) {
+        stocks = stocks.filter(s => (s.symbol || '').toUpperCase().includes(search));
+      }
+
+      let html = '';
+      stocks.forEach(s => {
+        let borderClass = "border-gray-800 bg-gray-900/40";
+        let textClass = "text-gray-400";
+        if (s.near_resistance) {
+          borderClass = "border-emerald-700/60 bg-emerald-950/20";
+          textClass = "text-emerald-400 font-bold";
+        } else if (s.near_support) {
+          borderClass = "border-cyan-700/60 bg-cyan-950/20";
+          textClass = "text-cyan-400 font-bold";
+        }
+
+        html += `
+          <div class="card p-2 text-center ${borderClass} hover:border-blue-500 transition cursor-pointer">
+            <div class="font-bold text-white font-mono text-xs">${s.symbol}</div>
+            <div class="font-mono text-[11px] mt-0.5">₹${Number(s.cmp || 0).toFixed(1)}</div>
+            <div class="text-[10px] mt-0.5 ${textClass}">${s.dist_pct !== undefined ? (s.dist_pct > 0 ? '+' : '') + s.dist_pct.toFixed(1) + '%' : '--'}</div>
+          </div>
+        `;
+      });
+      grid.innerHTML = html;
+      document.getElementById('heatmap-count').innerText = stocks.length;
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied: ' + text, 'success');
+      }).catch(err => {
+        showToast('Clipboard copy failed', 'warn');
+      });
+    }
+
+    function copyOptionsTable() {
+      const opts = globalState.data.options_watchlist || [];
+      if (opts.length === 0) {
+        showToast('Watchlist is empty', 'warn');
+        return;
+      }
+      const lines = opts.map(o => {
+        const exp = o.expiry ? `${o.expiry} ` : '';
+        return `${o.symbol} ${exp}${Math.round(o.strike)} ${o.option_type} @ ${Number(o.ltp || 0).toFixed(2)} | LOT: ${o.lot_size || 1}`;
+      });
+      copyToClipboard(lines.join('\n'));
+    }
+
+    function copyStocksTable() {
+      const res = globalState.data.resistance_stocks || [];
+      const sup = globalState.data.support_stocks || [];
+      const lines = [
+        "=== RESISTANCE (CALLS WATCHLIST) ===",
+        ...res.map(s => `${s.symbol} @ ₹${Number(s.cmp || 0).toFixed(2)} | Dist: ${s.dist_pct ? s.dist_pct.toFixed(2) : 0}%`),
+        "",
+        "=== SUPPORT (PUTS WATCHLIST) ===",
+        ...sup.map(s => `${s.symbol} @ ₹${Number(s.cmp || 0).toFixed(2)} | Dist: ${s.dist_pct ? s.dist_pct.toFixed(2) : 0}%`)
+      ];
+      copyToClipboard(lines.join('\n'));
+    }
+
+    function exportStocksCsv() {
+      window.location.href = '/api/export-stocks-csv';
+    }
+
+    function exportOptionsCsv() {
+      window.location.href = '/api/export-options-csv';
+    }
+
+    async function dispatchManualAlertPrompt() {
+      const symbol = prompt("Enter F&O symbol to dispatch manual alert for (e.g. FEDERALBNK, RELIANCE, MCX):");
+      if (!symbol) return;
+      try {
+        const res = await fetch(`/api/force-alert?symbol=${symbol.toUpperCase()}`, { method: 'POST' });
+        const data = await res.json();
+        showToast(data.message || 'Alert dispatched', data.status === 'SUCCESS' ? 'success' : 'warn');
+      } catch (e) {
+        showToast('Alert dispatch failed', 'warn');
+      }
+    }
+
+    function openBrokerModal() {
+      document.getElementById('broker-modal').classList.remove('hidden');
+    }
+
+    function closeBrokerModal() {
+      document.getElementById('broker-modal').classList.add('hidden');
+    }
+
+    async function saveBrokerConfig() {
+      const provider = document.getElementById('modal-provider').value;
+      const clientId = document.getElementById('modal-client-id').value.trim();
+      const token = document.getElementById('modal-token').value.trim();
+      const secret = document.getElementById('modal-secret').value.trim();
+
+      try {
+        const res = await fetch('/api/broker-settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            provider: provider,
+            client_id: clientId,
+            access_token: token,
+            api_key: token,
+            api_secret: secret
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'SUCCESS') {
+          showToast(data.message, 'success');
+          closeBrokerModal();
+          fetchState();
+        } else {
+          showToast(data.message || 'Broker connection failed', 'warn');
+        }
+      } catch (err) {
+        showToast('Error connecting to broker: ' + err, 'warn');
+      }
+    }
+
+    // Polling Loop (every 2.5 seconds)
+    setInterval(fetchState, 2500);
+    fetchState();
+  </script>
+</body>
+</html>

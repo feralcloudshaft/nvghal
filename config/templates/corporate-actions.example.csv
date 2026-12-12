@@ -1,0 +1,2 @@
+symbol,isin,action_type,ex_date,effective_at,captured_at,source,source_url,raw_file_sha256,notes
+EXAMPLE,,split,2026-08-21,2026-08-21T00:00:00+05:30,2026-08-22T09:00:00+05:30,permitted_official_export,https://www.nseindia.com/static/investor-relations/corporate-actions,replace_with_sha256,Schema example only; do not ingest as real data

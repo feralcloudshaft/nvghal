@@ -1,0 +1,41 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+project: chartink-institutional-scanners
+version: 1
+timezone: Asia/Kolkata
+cadence:
+  per_change: [format, lint, unit_tests, contract_validation, timestamp_tests]
+  per_ingestion: [schema, freshness, duplicates, nulls, outliers, universe_reconciliation]
+  daily: [source_health, regime_freshness, alert_queue, dead_letters, duplicate_events, candidate_spot_check]
+  weekly: [false_positive_review, missed_candidate_review, alert_fatigue_review, replay_regression]
+  monthly: [walk_forward_refresh, rule_review, slippage_capacity_review, incident_review, promotion_decision]
+gates:
+  G0:
+    name: operating_contract
+    required: [candidate_contract, event_contract, rule_version, timestamps, secret_scan, clean_checkout_validation]
+  G1:
+    name: universe_and_data_quality
+    required: [all_official_nse_equity_symbols, no_index_membership_gate, no_market_cap_gate, exclusion_reasons, reproducible_snapshot, latest_20_session_traded_value_gate, stale_data_gate, database_matched_stale_series_report, no_silent_corporate_action_adjustment]
+  G2:
+    name: regime_context
+    required: [completed_bar_policy, modal_session_anchor, mixed_refresh_alignment, breadth_fixture, denominator_coverage, moving_average_breadth, new_high_low_fixture, volume_expansion_fixture, sector_relative_fixture, point_in_time_classification_contract, classification_coverage, non_equity_exclusion, replayable_regime_snapshot, atlas_api_contract]
+  G3:
+    name: flag_vertical_slice
+    required: [positive_fixture, negative_fixture, failed_breakout_fixture, idempotent_webhook, alert_replay]
+  G4:
+    name: setup_families
+    required: [independent_rule_versions, forming_trigger_separation, rejection_evidence, family_metrics]
+  G5:
+    name: enrichment_and_ranking
+    required: [raw_snapshots, symbol_mapping, freshness_flags, transparent_score, stale_enrichment_block]
+  G6:
+    name: candidate_funnel
+    required: [alert_to_review_flow, freshness_ui, evidence_ui, error_states, accessibility_smoke]
+  G7:
+    name: notification_reliability
+    required: [dedupe, retry, dead_letter, provider_timeout, no_order_path]
+  G8:
+    name: validation_and_promotion
+    required: [point_in_time_universe, costs, slippage, four_walk_forward_windows, failure_analysis]
+  G9:
+    name: production_hardening
+    required: [backup, restore_drill, degraded_mode, rule_ownership, schema_drift_monitor]

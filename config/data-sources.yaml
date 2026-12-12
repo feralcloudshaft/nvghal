@@ -1,0 +1,141 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+version: 2
+policy:
+  allowed_access: [public_pages, visible_signed_in_ui, permitted_exports, documented_apis]
+  prohibited_access:
+    - access_control_bypass
+    - credential_extraction
+    - hidden_private_endpoints
+    - unauthorized_scraping
+    - protected_kensho_scraping
+    - protected_bananapatterns_scraping
+  execution: disabled_in_v1
+  secret_handling: environment_presence_only
+  backtest_universe_policy:
+    current_snapshot: research_and_live_scanning_only
+    point_in_time_history: required_for_survivorship_safe_validation
+  live_universe_policy:
+    membership: all_official_NSE_main_and_SME_equity_stocks
+    index_membership_filter: none
+    market_cap_gate: disabled
+    liquidity_gate: latest_20_completed_session_average_traded_value
+  feature_snapshot_policy:
+    required_clocks: [effective_at, captured_at]
+    missing_or_stale: explicit_skip
+    storage: append_only_content_addressed
+selection:
+  primary: upstox
+  fallback_order: [fyers, shoonya, zerodha, dhan, csv]
+  rationale: read_only_long_lived_token_and_broad_research_data
+sources:
+  upstox:
+    role: recommended_primary_market_and_reference_data
+    credential_env: [UPSTOX_ANALYTICS_TOKEN]
+    authentication: free_read_only_analytics_token
+    token_validity: up_to_one_year
+    capabilities:
+      - historical_daily_ohlcv
+      - current_instrument_master
+      - suspended_instrument_snapshot
+      - current_ipo_data
+      - company_profile_and_fundamentals
+    limitations:
+      - no_order_placement_with_analytics_token
+      - instrument_and_ipo_feeds_are_current_snapshots_not_point_in_time_universe_history
+      - sector_market_cap_inr_is_not_accepted_as_verified_company_market_cap
+    official_urls:
+      analytics_token: https://upstox.com/developer/api-documentation/analytics-token/
+      historical_candles: https://upstox.com/developer/api-documentation/v3/get-historical-candle-data/
+      instruments: https://upstox.com/developer/api-documentation/instruments/
+      ipos: https://upstox.com/developer/api-documentation/get-ipos/
+      company_profile: https://upstox.com/developer/api-documentation/get-company-profile/
+  nse_periodic_market_cap:
+    role: optional_verified_company_market_cap_metadata_and_report_segmentation
+    ingestion: governed_local_file
+    unit_conversion: INR_lakh_divided_by_100_to_INR_crore
+    missing_value_policy: no_imputation_retain_symbol_and_flag_metadata_missing
+    limitation: periodic_average_not_live_market_cap
+    official_url: https://www.nseindia.com/static/regulations/listing-compliance/nse-market-capitalisation-all-companies
+  fyers:
+    role: free_broker_api_fallback
+    authentication: daily_or_session_access_token
+    capabilities: [historical_ohlcv, quotes, instruments]
+    operational_limitation: shorter_lived_auth_requires_more_frequent_intervention
+    official_url: https://support.fyers.in/portal/en/kb/articles/does-fyers-charge-any-subscription-fees-for-trading-api
+  shoonya:
+    role: free_broker_api_fallback
+    authentication: daily_or_session_login
+    capabilities: [historical_ohlcv, quotes, instruments]
+    operational_limitation: session_login_requires_more_frequent_intervention
+    official_url: https://faq.shoonya.com/api/what-are-the-charges-of-using-the-shoonya-developers-apis/
+  zerodha:
+    role: paid_data_fallback
+    authentication: api_subscription_and_session
+    capabilities: [daily_ohlcv, intraday_ohlcv, quotes, instruments]
+    note: free_order_and_gtt_operations_do_not_make_market_data_api_access_free
+    official_url: https://kite.trade/forum/discussion/15603/is-order-placement-market-limit-etc-and-gtt-gtt-oco-orders-free
+  dhan:
+    role: active_data_plan_fallback
+    credential_env: [DHAN_CLIENT_ID, DHAN_ACCESS_TOKEN]
+    capabilities: [daily_ohlcv, intraday_ohlcv, quotes, security_master, fno_instruments]
+    access_check: [valid_token, active_data_plan]
+    rate_limit_policy: required
+  csv:
+    role: reviewed_offline_fallback
+    credential_env: [KTR_CANDLES_CSV]
+    capabilities: [historical_daily_ohlcv]
+  chartink:
+    role: candidate_scans_and_alerts
+    capabilities: [rule_scans, alerts, permitted_webhook_payloads]
+    execution: disabled
+    atlas_dashboard:
+      role: visible_widget_inventory_and_timestamped_parity_evidence
+      dashboard_id: 480715
+      source_of_truth: false
+      permitted: [public_visible_results, visible_signed_in_ui, permitted_csv_exports]
+      prohibited: [hidden_endpoint_extraction, credential_extraction, protected_scraping, opaque_formula_inference]
+      native_daily_contract: docs/chartink-atlas-integration.md
+  atlas_classification_csv:
+    role: reviewed_point_in_time_sector_and_industry_mapping
+    path: data/input/atlas/classifications.csv
+    contract: docs/atlas-classification-contract.md
+    template: config/templates/atlas-classifications.example.csv
+    required_clocks: [effective_at, captured_at]
+    storage: immutable_feature_observations
+    placeholder_labels: prohibited
+  openalgo:
+    role: optional_secondary_history_fallback_and_observer
+    capabilities: [health, allowlisted_quotes, allowlisted_history, symbol_search]
+    execution: prohibited
+    order_api: prohibited
+    chartink_auto_trading: prohibited
+    analyzer_toggle: prohibited
+    mcp_trading: prohibited
+    source_of_truth: false
+    credential_env: [OPENALGO_BASE_URL, OPENALGO_API_KEY]
+    config_file: config/openalgo-integration.yaml
+  kensho:
+    role: research_enrichment
+    capabilities: [visible_module_data, permitted_exports, documented_api_data]
+    private_layer_extraction: disabled
+    protected_content_scraping: prohibited
+  bananapatterns:
+    role: structural_research_reference
+    capabilities: [public_methodology, public_screen_outputs, permitted_exports]
+    implemented_adapters: [volatility_contraction, relative_strength_breakout, multi_year_breakout, new_listing_base]
+    parity_status: public_methodology_adapter_not_official_code
+    private_layer_extraction: disabled
+    protected_content_scraping: prohibited
+  futuregain_user_pdfs:
+    role: internal_strategy_specification
+    capabilities: [deterministic_rule_translation, local_replay]
+    documents: [brahma-intraday-strategy.pdf, intraday-gainer-radar-strategy.pdf, overnight-momentum-strategy.pdf, overnight-momentum-pro-strategy.pdf, oversold-reversal-strategy.pdf]
+    license_boundary: user_provided_single_user_internal_use
+    redistribution: prohibited
+    model_dependency_policy: explicit_missing_model_or_transparent_fallback
+  reviewed_feature_csv:
+    role: point_in_time_strategy_feature_input
+    ingestion: scripts/ingest_feature_snapshots.py
+    schema_template: config/templates/point-in-time-features.example.csv
+    capabilities: [typed_values, dual_clock_causality, provenance, exact_and_global_scope]
+    limitations: [owner_review_required, no_silent_imputation, example_rows_not_production_data]

@@ -1,0 +1,33 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# ==============================================================================
+# INSTITUTIONAL OPTIONS STRATEGY BUILDER & QUANTITATIVE TERMINAL
+# Core Python Dependencies
+# Install via: pip install -r requirements.txt
+# ==============================================================================
+
+# Core Quantitative, Analytics & Vector Operations
+pandas>=2.0.0
+numpy>=1.24.0
+pyarrow>=14.0.0
+openpyxl>=3.1.0
+scipy>=1.10.0
+
+# Networking, HTTP & Streaming WebSockets
+requests>=2.31.0
+urllib3>=2.0.0
+websockets>=12.0
+httpx>=0.25.0
+
+# Institutional API Server & Schema Validation
+fastapi>=0.100.0
+uvicorn>=0.22.0
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+schedule>=1.2.0
+
+# Visualization & Reporting Engines
+matplotlib>=3.7.0
+python-docx>=1.1.0
+
+# Clean-Room Testing & Audit Harness
+pytest>=7.4.0

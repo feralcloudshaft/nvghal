@@ -1,0 +1,112 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+project: chartink-institutional-scanners
+date: 2026-08-21
+principles:
+  - causal_completed_bar_logic
+  - separate_setup_and_trigger
+  - liquidity_first
+  - regime_aware
+  - external_point_in_time_validation
+  - fixed_risk_before_position_size
+
+universe:
+  primary: NSE_all_listed_equity_stocks
+  membership_source: official_NSE_main_and_SME_equity_lists_reconciled_to_provider_instruments
+  segments: [cash, IPO, F&O]
+  include: [main_board_equities, SME_equities, newly_listed_equities, F&O_underlying_equities]
+  exclude: [indices, ETFs, debt, warrants, non_equity_instruments, suspended_symbols, inactive_symbols, stale_prices, abnormal_data, illiquid_stocks]
+  index_membership_filter: none
+  market_cap_membership_filter: none
+  default_filters:
+    min_avg_traded_value_cr: 5
+    avg_traded_value_lookback_sessions: 20
+    minimum_completed_sessions: 1
+    max_spread_proxy_pct: 1.5
+    maximum_completed_bar_age_days: 4
+  benchmark_context:
+    membership_effect: none
+    purpose: market_regime_and_relative_strength_only
+    configured_benchmarks: [NIFTY_50, NIFTY_500, INDIA_VIX]
+
+operating_contract:
+  execution: manual
+  alert_channels: [telegram, dashboard_audit_trail]
+  risk_per_trade_pct: 1.0
+  max_simultaneous_positions: 10
+  horizons: [intraday, swing, positional, investor]
+  primary_workflow: explainable_research_workstation
+  ranking: hard_risk_gates_then_transparent_weighted_score
+  validation: event_study_and_walk_forward
+
+atlas_context:
+  role: market_context_not_scanner_membership
+  implementation_status: daily_core_commissioned_2026_08_21
+  source_of_truth: native_completed_bar_calculation
+  stored_daily_timeframe: 1d
+  snapshot_anchor_policy: latest_modal_valid_equity_session
+  classification_contract: docs/atlas-classification-contract.md
+  classification_features: [sector, industry]
+  classification_resolution: effective_at_and_captured_at_as_of_snapshot
+  chartink_role: permitted_visible_parity_snapshots_only
+  universe: all_official_NSE_main_and_SME_equities_after_shared_gates
+  first_increment:
+    - advance_decline_breadth
+    - percent_above_sma_20_50_200
+    - new_52_week_high_low
+    - stock_performance_1w_1m_2m_3m_ytd
+    - daily_volume_expansion_vs_prior_20_sessions
+    - equal_weighted_sector_and_industry_rotation
+    - transparent_mbm_history
+  gated:
+    intraday: [minute_volume_spike, first_3m_5m_15m_rvol, current_15m_rvol, day_rvol]
+    external_point_in_time: [delivery_pct, open_interest, promoter_holding, fii_holding, dii_holding, quarterly_fundamentals]
+    exact_formula: [ars, srs, dpower, mpower, pcmoney, ibd_3m, dcr, wcr, sector_money_flow]
+  api: [/api/atlas, /api/atlas/widgets]
+
+scan_families:
+  - {id: market_regime, priority: 0, timeframe: daily, output: context}
+  - {id: trend_leadership, priority: 1, timeframe: daily, output: setup}
+  - {id: bullish_flag, priority: 2, timeframes: [daily, 60m], outputs: [forming, breakout]}
+  - {id: big_base, priority: 2, timeframes: [daily, weekly], outputs: [forming, breakout]}
+  - {id: volatility_contraction, priority: 2, timeframe: daily, source: internal_research_rulebook, outputs: [forming, breakout]}
+  - {id: relative_strength_breakout, priority: 2, timeframe: daily, source: internal_research_rulebook, outputs: [forming, breakout, climbing]}
+  - {id: multi_year_breakout, priority: 2, timeframe: daily, source: internal_research_rulebook, outputs: [forming, breakout, climbing]}
+  - {id: new_listing_base, priority: 2, timeframe: daily, requires_external_listing_date: true, source: internal_research_rulebook, outputs: [forming, breakout]}
+  - {id: ema_pullback, priority: 2, timeframes: [daily, 60m], parameters: [ema10, ema20], outputs: [forming, reclaim]}
+  - {id: opening_range_momentum, priority: 2, timeframe: intraday, source: internal_research_rulebook, outputs: [triggered], requires: [vix, benchmark_open, intraday_rvol, model_gate]}
+  - {id: ktr_intraday_relative_volume, priority: 2, timeframe: intraday, source: internal_research_rulebook, outputs: [triggered], requires: [gainer_board, intraday_rvol]}
+  - {id: overnight_momentum, priority: 2, timeframe: daily_near_close, source: internal_research_rulebook, outputs: [triggered, expired]}
+  - {id: ktr_overnight_momentum_pro, priority: 2, timeframe: daily_near_close, source: internal_research_rulebook, outputs: [triggered, expired]}
+  - {id: ktr_oversold_reversal, priority: 3, timeframe: daily, source: internal_research_rulebook, outputs: [triggered, expired]}
+  - {id: volume_expansion, priority: 3, timeframes: [daily, 15m, 5m], output: trigger}
+
+ranking:
+  enabled_outside_chartink: true
+  weights:
+    trend_quality: 0.30
+    relative_strength: 0.25
+    setup_quality: 0.20
+    volume_confirmation: 0.15
+    sector_regime: 0.10
+  penalties: [illiquidity, excessive_extension, risk_off_regime, duplicate_signal]
+
+validation:
+  entry: next_bar_open_or_explicit_limit
+  include_costs: true
+  include_slippage: true
+  prevent_lookahead: true
+  use_point_in_time_universe: true
+  report_by: [scan_family, regime, sector, score_bucket, walk_forward_period]
+  minimum_evidence:
+    shadow_sessions: 30
+    trades_per_family_before_promotion: 100
+    walk_forward_windows: 4
+
+phases:
+  - {id: 0, name: operating_contract, exit: every_signal_has_version_timestamp_reason_and_horizon}
+  - {id: 1, name: first_vertical_slice, scope: liquidity_regime_and_bullish_flag_breakout, exit: replayable_alert_history_and_deduplication}
+  - {id: 2, name: regime_and_enrichment, exit: same_regime_snapshot_for_live_and_replay}
+  - {id: 3, name: multi_family_ranking, exit: explainable_ranked_candidates}
+  - {id: 4, name: alert_operations, exit: retry_dead_letter_health_monitoring}
+  - {id: 5, name: walk_forward_validation, exit: no_unresolved_timing_or_survivorship_issues}
+  - {id: 6, name: institutional_hardening, exit: immutable_versions_and_recovery_plan}

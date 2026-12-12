@@ -1,0 +1,4 @@
+symbol,feature_name,effective_at,captured_at,value,value_type,source,provenance_json
+*,vix,2026-08-21T09:20:00+05:30,2026-08-21T09:20:05+05:30,15.20,decimal,reviewed_provider,"{""source_record_id"":""example-vix-20260821-0920"",""review_status"":""template_only""}"
+RELIANCE,relative_strength,2026-08-21T15:15:00+05:30,2026-08-21T15:15:10+05:30,82,decimal,reviewed_provider,"{""source_record_id"":""example-rs-reliance-20260821"",""review_status"":""template_only""}"
+RELIANCE,surveillance_eligible,2026-08-21T09:00:00+05:30,2026-08-21T09:00:10+05:30,true,bool,reviewed_provider,"{""source_record_id"":""example-surveillance-reliance-20260821"",""review_status"":""template_only""}"

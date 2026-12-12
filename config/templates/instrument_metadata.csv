@@ -1,0 +1,2 @@
+symbol,security_id,isin,segment,dhan_exchange_segment,dhan_instrument_type,market_cap_cr,sector,industry,listing_date,fno_eligible,active,suspended,metadata_as_of,source
+RELIANCE,2885,INE002A01018,cash,NSE_EQ,EQUITY,0,Energy,Oil Gas & Consumable Fuels,1995-11-29,true,true,false,2026-08-14,reviewed_source_name

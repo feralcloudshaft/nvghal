@@ -1,0 +1,16 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# Ordinary NSE stocks that remain in the governed universe but are withheld
+# from Upstox OHLCV acquisition until an independently reconciled source is
+# available. Never add a symbol merely to bypass a provider error.
+#
+# 2026-08-22: Upstox schema-invalid response in three recent daily chunks.
+IDEA
+# 2026-08-22: Upstox HTTP 400 across all seven six-year daily chunks. The
+# independently observed listing history remains a secondary fallback only.
+KIRLPNU
+# 2026-08-22: Upstox returned invalid OHLCV schema for the five daily request
+# windows from 2022 onward. Ordinary NSE SME stock; do not remove from universe.
+PARAMPARA
+# 2026-08-22: Upstox HTTP 400 across all seven six-year daily chunks. Ordinary
+# NSE stock; retain in governed universe pending independent reconciliation.
+TDPOWERSYS

@@ -1,0 +1,59 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+version: 1
+effective_date: 2026-08-21
+scope: post_chartink_forensic_dashboard_catalog
+current_frozen_inventory:
+  total: 22
+  cohorts: {original: 16, workflow: 3, intraday_ktr: 3}
+  note: "Historical audit inventory remains immutable; this matrix governs the replacement dashboard catalog."
+
+removed_or_replaced:
+  - {legacy_id: ipo_fresh_listing, reason: "replaced by New Listing Base"}
+  - {legacy_id: ipo_institutional_confirmation, reason: "replaced by internal structural screens"}
+  - {legacy_id: institutional_accumulation_base, reason: "maps to requested IPO Base / accumulation confirmation replacement"}
+  - {legacy_id: ipo_base_scanner, reason: "replaced by New Listing Base"}
+  - {legacy_id: vcp_pre_breakout, reason: "replaced by Volatility Contraction / structural screens"}
+  - {legacy_id: ttc_claude_v1, reason: "removed per user instruction"}
+  - {legacy_id: nimblr_blockbuster, reason: "removed per user instruction"}
+  - {legacy_id: reversal_radar, reason: "replaced by KTR Oversold Reversal"}
+  - {legacy_id: ktr_first_candle, reason: "removed; legacy 5-minute KTR cohort is no longer dashboard scope"}
+  - {legacy_id: ktr_green_4pct, reason: "removed; legacy 5-minute KTR cohort is no longer dashboard scope"}
+  - {legacy_id: ktr_green_2pct, reason: "removed; legacy 5-minute KTR cohort is no longer dashboard scope"}
+
+retained:
+  - {legacy_id: quantum_episodic_pivot, role: candidate_source}
+  - {legacy_id: cci_buy_scanner, role: candidate_source}
+  - {legacy_id: confirmed_breakout_trigger, role: trigger_confirmation}
+  - {legacy_id: ema_shakeout_spring, role: setup_source}
+  - {legacy_id: momentum_pullback, role: candidate_source}
+  - {legacy_id: breakout_scanner, role: candidate_source}
+  - {legacy_id: strong_flags, role: candidate_source}
+  - {legacy_id: golden_cross, role: trend_context}
+  - {legacy_id: wf1_candidate_discovery, role: workflow}
+  - {legacy_id: wf2_breakout_confirmation, role: workflow}
+  - {legacy_id: wf3_entry_trigger, role: workflow}
+
+added:
+  internal_structural:
+    source: internal_research_rulebook
+    parity_status: independently_named_completed_bar_rules
+    screens:
+      - {id: volatility_contraction, timeframe: daily, horizon: swing}
+      - {id: relative_strength_breakout, timeframe: daily, horizon: positional}
+      - {id: multi_year_breakout, timeframe: daily, horizon: positional}
+      - {id: new_listing_base, timeframe: daily, horizon: swing}
+  internal_strategies:
+    source: internal_research_rulebook
+    license_boundary: internal_single_user_only
+    screens:
+      - {id: opening_range_momentum, timeframe: intraday, horizon: intraday}
+      - {id: ktr_intraday_relative_volume, timeframe: intraday, horizon: intraday}
+      - {id: overnight_momentum, timeframe: daily_near_close, horizon: swing}
+      - {id: ktr_overnight_momentum_pro, timeframe: daily_near_close, horizon: swing}
+      - {id: ktr_oversold_reversal, timeframe: daily_completed, horizon: swing}
+
+resulting_dashboard_catalog:
+  source_adapters: 20
+  composition: {retained_legacy: 11, internal_structural: 4, internal_strategies: 5}
+  ranking_policy: "separate intraday, BTST, and daily structural cohorts; no forced composite score"
+  execution: disabled

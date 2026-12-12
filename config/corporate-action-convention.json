@@ -1,0 +1,36 @@
+{
+  "schema": "corporate_action_convention/v1",
+  "provider_series_adjustment_status": "unknown_requires_evidence",
+  "long_horizon_return_status": "blocked_pending_dated_action_evidence",
+  "required_action_types": [
+    "split",
+    "bonus",
+    "rights",
+    "merger",
+    "demerger",
+    "consolidation",
+    "symbol_change",
+    "cash_dividend"
+  ],
+  "required_owner_evidence": [
+    "permitted_official_or_licensed_action_file",
+    "source_url_or_licence_note",
+    "captured_at",
+    "ex_date",
+    "symbol_or_isin",
+    "action_type",
+    "raw_file_sha256"
+  ],
+  "prohibitions": [
+    "do_not_rewrite_raw_provider_candles",
+    "do_not_mix_adjusted_and_unadjusted_prices",
+    "do_not_claim_total_return_without_dividend_evidence"
+  ],
+  "resolution_sequence": [
+    "preserve_raw_provider_ohlcv",
+    "collect_dated_actions_by_symbol_or_isin",
+    "determine_provider_adjustment_status_by_reconciled_sample",
+    "create_separate_versioned_adjustment_series_if_approved",
+    "recompute_long_horizon_returns_with_action_provenance"
+  ]
+}

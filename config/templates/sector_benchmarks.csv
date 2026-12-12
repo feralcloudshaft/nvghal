@@ -1,0 +1,3 @@
+sector,benchmark_symbol,security_id,exchange_segment,instrument_type,active
+Banking,NIFTY BANK,25,IDX_I,INDEX,true
+Information Technology,NIFTY IT,,IDX_I,INDEX,true

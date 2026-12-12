@@ -1,0 +1,24 @@
+{
+  "schema": "owner_review_decisions/v1",
+  "decision_scope": "current-universe read-only scanner operation; not historical performance promotion or trade execution",
+  "provider_exceptions": {
+    "status": "approved_current_session_exclusions",
+    "symbols": ["IDEA", "KIRLPNU", "PARAMPARA", "TDPOWERSYS"],
+    "decision": "retain in the governed universe but exclude from current-session evaluation until independently reconciled daily OHLCV is available",
+    "controls": ["no_universe_deletion", "no_provider_value_repair", "no_order_path"]
+  },
+  "eod_reconciliation": {
+    "status": "accepted_with_symbol_quarantine",
+    "report_sha256": "e78896650462a71a13957c3d3e9634a3408c79dbda42c63ad57e33828f46ac57",
+    "symbols": ["ABSMARINE"],
+    "decision": "preserve the official and provider close values side by side and withhold the symbol from current-session scanner output until a later official/provider comparison agrees",
+    "controls": ["no_raw_ohlcv_overwrite", "official_source_preserved", "exception_visible_in_dashboard"]
+  },
+  "corporate_actions": {
+    "status": "operational_raw_price_scope_approved",
+    "report_sha256": "c6c221657b011ebc66d26432349ed905d9c608e50bc02880abd9472b8cc18a78",
+    "decision": "operate current scans on unmodified provider OHLCV only; do not create an adjusted series, total-return result, or long-horizon return claim from the candidate manifest",
+    "return_studies_allowed": false,
+    "controls": ["no_raw_ohlcv_rewrite", "no_mixed_adjustment_series", "long_horizon_returns_blocked"]
+  }
+}

@@ -1,0 +1,31 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+version: 1
+provider: openalgo
+mode: disabled
+purpose: optional_secondary_history_fallback
+base_url_env: OPENALGO_BASE_URL
+credential_env: [OPENALGO_API_KEY]
+policy:
+  allowed_methods: [GET, POST]
+  allowed_paths: [/health, /api/v1/quotes, /api/v1/history, /api/v1/symbolsearch]
+  post_paths: [/api/v1/history]
+  execution: prohibited
+  order_api: prohibited
+  chartink_auto_trading: prohibited
+  webhook_execution: prohibited
+  analyzer_toggle: prohibited
+  mcp_trading: prohibited
+  broker_credentials: not accepted by this project
+  source_of_truth: false
+  network_default: disabled
+data_role:
+  primary_research_ohlcv: false
+  optional_observer_quotes: true
+  optional_historical_cross_check: true
+  point_in_time_universe: false
+  corporate_action_authority: false
+promotion:
+  requires_upstox_nse_reconciliation: true
+  requires_raw_snapshot_and_checksum: true
+  requires_source_freshness: true
+  requires_shadow_evidence: true

@@ -1,0 +1,2 @@
+symbol,effective_at,captured_at,sector,industry,source,provenance_json
+RELIANCE,2026-08-21T00:00:00+05:30,2026-08-21T08:00:00+05:30,Energy,Oil Gas & Consumable Fuels,example_only,"{""record_id"":""replace-with-reviewed-source-record"",""classification_version"":""example-v1""}"

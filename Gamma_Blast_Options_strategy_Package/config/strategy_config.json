@@ -1,0 +1,73 @@
+{
+  "strategy_metadata": {
+    "strategy_name": "Gamma_Blast_Options_strategy",
+    "version": "1.4.0",
+    "edition": "AUDITED_INSTITUTIONAL_EDITION",
+    "description": "Institutional Multi-Day Swing & Close-to-Expiry Momentum Strategy on NSE Stock Options",
+    "author": "Principal Quantitative Researcher & Lead Algorithmic Strategist",
+    "execution_mode": "HEADLESS_SCANNER_TELEGRAM_ALERTS"
+  },
+  "market_scanner": {
+    "universe": "NSE_FNO_216",
+    "scan_interval_seconds": 3.5,
+    "strict_proximity_pct": 0.75,
+    "approaching_proximity_pct": 2.0,
+    "zone_atr_threshold": 0.35,
+    "rate_limit_chunk_size": 75,
+    "rate_limit_throttle_sec": 0.30,
+    "min_underlying_volume": 500000,
+    "min_underlying_turnover_cr": 100.0
+  },
+  "macro_trend_gate": {
+    "enabled": true,
+    "ema_period": 50,
+    "require_underlying_alignment": true,
+    "bullish_gate": "Spot >= EMA50",
+    "bearish_gate": "Spot <= EMA50"
+  },
+  "options_resolution": {
+    "min_dte": 8,
+    "selection_mode": "STRICT_OTM_LIQUIDITY",
+    "gold_tier_rank": 1,
+    "silver_tier_rank": 2,
+    "options_per_stock": 2,
+    "max_ce_stocks": 3,
+    "max_pe_stocks": 3,
+    "total_options_count": 12,
+    "delta_sweet_spot_min": 0.20,
+    "delta_sweet_spot_max": 0.45,
+    "gamma_convexity_min": 0.150,
+    "min_option_oi": 50000,
+    "min_option_volume": 25000,
+    "max_bid_ask_spread_pct": 3.0
+  },
+  "microstructure_trigger": {
+    "enforce_4_phases": true,
+    "phase_1_institutional_oi_dip": "OI dip >= 0.80% over lookback",
+    "phase_2_inflection": "OI rising off local trough",
+    "phase_3_volume_expansion": "Volume expansion ratio >= 1.5x and >= 5 lots",
+    "phase_4_price_lift": "LTP expansion >= 2.0% to 9.0% off trough with spread <= 3.0%",
+    "cooldown_seconds": 1800.0,
+    "buffer_length": 25
+  },
+  "risk_management": {
+    "initial_capital_inr": 1000000.0,
+    "default_risk_budget_per_trade_inr": 7500.0,
+    "max_portfolio_risk_pct": 3.0,
+    "initial_stop_loss_pct": 25.0,
+    "target_1_pct": 40.0,
+    "target_1_r_multiple": 1.6,
+    "target_1_exit_fraction": 0.50,
+    "trail_sl_to_breakeven_at_t1": true,
+    "target_2_pct": 70.0,
+    "target_2_r_multiple": 2.8,
+    "hard_time_stop_hours": 48
+  },
+  "telegram_notifications": {
+    "enabled": true,
+    "send_new_signal_alerts": true,
+    "send_lifecycle_updates": true,
+    "include_order_copy_text": true,
+    "include_risk_sizer_details": true
+  }
+}

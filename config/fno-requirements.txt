@@ -1,0 +1,7 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+pyarrow==25.0.1
+websockets==17.1
+protobuf==7.36.1
+# Bundled runtime already supplies openpyxl and reportlab.
+openpyxl>=3.1,<4
+reportlab>=4,<5
